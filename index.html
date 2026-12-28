@@ -32,19 +32,13 @@
       padding: 14px;
     }
     .app { max-width: 1180px; margin: 0 auto; display:none; }
-    .login-wrap { max-width: 440px; margin: 8vh auto; padding: 24px; background: rgba(19,34,43,.96); border:1px solid var(--border); border-radius:18px; text-align:center; }
-    .login-wrap h1 { justify-content:center; margin-bottom:8px; }
-    .login-wrap p { color:var(--muted); line-height:1.55; }
-    .login-wrap input { width:100%; margin:6px 0; }
-    .login-wrap button { width:100%; margin-top:8px; }
-    .login-error { color:#fca5a5; min-height:1.4em; font-size:.9rem; }
-    .toolbar .logout { background:#7f1d1d; }
     header {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
       background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 1.35rem; display: flex; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 1.35rem; display: flex; align-items: center; gap: 8px; justify-content: center; text-align: center; }
+    h2 { text-align: center; }
     .badge { font-size: 0.75rem; background: var(--red); padding: 2px 8px; border-radius: 999px; font-weight: 700; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
     button, select, input {
@@ -56,46 +50,52 @@
     button.primary { background: var(--green); border-color: transparent; }
     button.gold { background: var(--gold); color: #111827; border-color: transparent; }
     button.danger { background: #7f1d1d; }
+    .toolbar .logout { background:#7f1d1d; }
     .panel {
       background: rgba(19, 34, 43, 0.9); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      border-radius: 14px; padding: clamp(14px, 2.5vw, 22px); margin-bottom: 14px;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
     .row input[type="text"] { flex: 1 1 200px; min-width: 160px; }
-    .players { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .players { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; justify-content: center; }
     .chip {
       display: inline-flex; align-items: center; gap: 8px;
       background: var(--bg); border: 1px solid var(--border);
       padding: 6px 10px; border-radius: 999px; font-size: 0.9rem;
     }
     .chip button { padding: 0 5px; background: transparent; border: none; color: #fca5a5; }
-    .formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 10px 0; }
+    .formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 10px 0; }
     .fmt-card {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer;
     }
     .fmt-card.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
     .schedule-now {
       background: linear-gradient(135deg, rgba(22,163,74,0.22), rgba(15,23,42,0.95));
-      border: 2px solid var(--gold); border-radius: 12px; padding: 14px; margin-bottom: 10px;
+      border: 2px solid var(--gold); border-radius: 12px; padding: clamp(14px, 3vw, 24px); margin-bottom: 10px; text-align: center;
     }
-    .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+    .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
     .match-card {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 10px;
-      display: flex; flex-direction: column; gap: 7px;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 7px; text-align: center;
     }
-    .match-meta { font-size: 0.75rem; color: var(--gold); font-weight: 700; display: flex; justify-content: space-between; }
+    .match-meta { font-size: 0.75rem; color: var(--gold); font-weight: 700; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .slot {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--card-2); border: 1px solid transparent; border-radius: 8px; padding: 7px 9px;
+      display: flex; align-items: center; justify-content: center; text-align: center; gap: 8px;
+      background: var(--card-2); border: 1px solid transparent; border-radius: 8px; padding: 7px 9px; min-height: 44px;
       cursor: pointer; font-weight: 700; font-size: 0.95rem; line-height: 1.25; word-break: break-word;
     }
     .slot.win { border-color: var(--green); background: rgba(22,163,74,0.25); }
     .slot.bye { opacity: 0.65; font-style: italic; cursor: default; }
-    .bracket { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
-    .round { min-width: 245px; display: flex; flex-direction: column; gap: 10px; }
+    .bracket { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+    .round { min-width: 245px; display: flex; flex-direction: column; gap: 10px; scroll-snap-align: start; }
     .round h3 { margin: 0 0 4px; font-size: 0.9rem; color: var(--muted); }
     table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: center; }
+    .history-item {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .history-meta { color: var(--muted); font-size: 0.85rem; }
     .winner-banner {
       background: linear-gradient(90deg, rgba(234,179,8,0.25), rgba(22,163,74,0.25));
       border: 2px solid var(--gold); border-radius: 14px; padding: 14px; margin-bottom: 14px; text-align: center;
@@ -111,33 +111,18 @@
     }
     .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; width: 100%; max-width: 520px; }
     .modal textarea { width: 100%; min-height: 150px; background: var(--bg); color: var(--text); border-radius: 10px; padding: 10px; margin: 10px 0; }
-
-    /* Dashboard readability and mobile layout */
-    h1 { justify-content: center; text-align: center; }
-    h2 { text-align: center; }
-    .panel { padding: clamp(14px, 2.5vw, 22px); }
-    .match-card { text-align: center; padding: 14px; }
-    .match-meta { justify-content: center; gap: 12px; flex-wrap: wrap; }
-    .slot { justify-content: center; text-align: center; min-height: 44px; }
-    .schedule-now { text-align: center; padding: clamp(14px, 3vw, 24px); }
-    .schedule-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-    .bracket { scroll-snap-type: x proximity; }
-    .round { scroll-snap-align: start; }
-    th, td { text-align: center; }
-    .players { justify-content: center; }
-    .formats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
     @media (max-width: 600px) {
       body { padding: 9px; }
       header { justify-content: center; text-align: center; }
       .toolbar { justify-content: center; width: 100%; }
       .toolbar button { flex: 1 1 145px; }
-      .row { justify-content: center; }
       .row input[type="text"] { flex-basis: 100%; }
     }
-  #loginView{max-width:340px;margin:8vh auto;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center}
-  #loginView input,#loginView button{font:inherit;padding:12px;border-radius:8px;border:1px solid #64748b}
-  #loginView label{text-align:left}
-  #loginView a{color:inherit}
+    #loginView{max-width:340px;margin:8vh auto;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center}
+    #loginView input,#loginView button{font:inherit;padding:12px;border-radius:8px;border:1px solid #64748b}
+    #loginView label{text-align:left}
+    #loginView a{color:inherit}
+    #loginError{color:#fca5a5;min-height:1.4em;font-size:.9rem}
   </style>
 </head>
 <body>
@@ -152,6 +137,7 @@
   <p id="loginError" role="alert"></p>
   <a href="live.html">Jen sledovat turnaj (LIVE)</a>
 </form>
+
 <div class="app">
   <header>
     <div>
@@ -159,6 +145,7 @@
     </div>
     <div class="toolbar">
       <button id="btnFullscreen" onclick="toggleFullscreen()">⛶ Celá obrazovka</button>
+      <button onclick="showHistory()">📜 Historie</button>
       <button class="logout" onclick="adminLogout()">Odhlásit</button>
       <button onclick="shareLiveLink()">🔗 Sdílet LIVE stránku</button>
       <button onclick="copySummary()">📋 Kopírovat stav</button>
@@ -169,6 +156,20 @@
   </header>
 
   <div id="winnerBanner" class="winner-banner" style="display:none;"></div>
+
+  <section id="historyPanel" class="panel" style="display:none;">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+      <h2 style="margin:0;">Historie turnajů</h2>
+      <div class="row">
+        <button onclick="saveTournamentToHistory(true)">💾 Uložit aktuální</button>
+        <button onclick="exportHistoryJson()">⬇️ Export JSON</button>
+        <button onclick="document.getElementById('importHistoryInput').click()">⬆️ Import JSON</button>
+        <input id="importHistoryInput" type="file" accept="application/json" style="display:none;" onchange="importHistoryJson(event)" />
+        <button onclick="showLobby()">Zpět do lobby</button>
+      </div>
+    </div>
+    <div id="historyList"></div>
+  </section>
 
   <section id="lobby" class="panel">
     <h2 style="margin-top:0;">Startovní lobby</h2>
@@ -203,7 +204,7 @@
       <button onclick="seedDemoPlayers()">🍻 Načíst 8 hospodských</button>
     </div>
     <div class="players" id="playerChips"></div>
-    <div style="margin-top:14px;">
+    <div style="margin-top:14px;text-align:center;">
       <button class="primary" onclick="startTournament()">🚀 Vylosovat a spustit turnaj</button>
     </div>
   </section>
@@ -212,7 +213,7 @@
     <div class="panel" id="schedulePanel">
       <h2 style="margin-top:0;">Harmonogram u terče</h2>
       <div id="nowPlaying"></div>
-      <div style="font-size:0.9rem;color:var(--muted);margin:8px 0 6px;">Připravují se další:</div>
+      <div style="font-size:0.9rem;color:var(--muted);margin:8px 0 6px;text-align:center;">Připravují se další:</div>
       <div class="schedule-grid" id="upNext"></div>
     </div>
 
@@ -275,25 +276,31 @@ const defaultState = () => ({
   swissRecords: {},
   swissHistory: [],
   champion: null,
-  championTitle: ""
+  championTitle: "",
+  history: []
 });
 
 let state = loadState();
 
 function loadState() {
+  const base = defaultState();
   try {
     const hash = location.hash || "";
     const m = hash.match(/#(?:stav|s)=([^&]+)/);
     if (m) {
       const json = decodeURIComponent(escape(atob(decodeURIComponent(m[1]))));
-      return { ...defaultState(), ...JSON.parse(json) };
+      const parsed = JSON.parse(json);
+      return { ...base, ...parsed, history: Array.isArray(parsed.history) ? parsed.history : [] };
     }
   } catch (e) {}
   try {
     const saved = localStorage.getItem("zdemyslice_open_2027");
-    if (saved) return { ...defaultState(), ...JSON.parse(saved) };
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return { ...base, ...parsed, history: Array.isArray(parsed.history) ? parsed.history : [] };
+    }
   } catch (e) {}
-  return defaultState();
+  return base;
 }
 
 function saveState() {
@@ -306,6 +313,93 @@ function saveState() {
   }
 }
 
+function buildSnapshotPayload() {
+  const { history, ...snapshot } = state;
+  return btoa(unescape(encodeURIComponent(JSON.stringify(snapshot))));
+}
+
+function saveTournamentToHistory(manual = false) {
+  if (!state.champion) {
+    if (manual) toast("Nejdřív musí být určený vítěz.");
+    return;
+  }
+  const snapshot = buildSnapshotPayload();
+  const exists = (state.history || []).some(h => h.snapshot === snapshot);
+  if (exists) {
+    if (manual) toast("Tento turnaj už v historii je.");
+    return;
+  }
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString("cs-CZ"),
+    format: state.format,
+    champion: state.champion,
+    championTitle: state.championTitle || "Šampion",
+    playersCount: state.players.length,
+    snapshot
+  };
+  state.history = [entry, ...(state.history || [])].slice(0, 50);
+  saveState();
+  renderHistory();
+  toast("Turnaj uložen do historie.");
+}
+
+function restoreFromHistory(id) {
+  const entry = (state.history || []).find(h => h.id === id);
+  if (!entry || !entry.snapshot) return;
+  try {
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(entry.snapshot))));
+    const keepHistory = state.history || [];
+    state = { ...defaultState(), ...parsed, view: "tournament", history: keepHistory };
+    saveState();
+    render();
+    toast(`Načten snímek: ${entry.date}`);
+  } catch (e) {
+    toast("Snímek se nepodařilo načíst.");
+  }
+}
+
+function deleteHistoryEntry(id) {
+  state.history = (state.history || []).filter(h => h.id !== id);
+  saveState();
+  renderHistory();
+}
+
+function exportHistoryJson() {
+  const blob = new Blob([JSON.stringify(state.history || [], null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "zdemyslice-open-historie.json";
+  a.click();
+}
+
+function importHistoryJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(String(reader.result || "[]"));
+      if (!Array.isArray(imported)) throw new Error("Invalid");
+      const merged = [...imported, ...(state.history || [])];
+      const seen = new Set();
+      state.history = merged.filter(x => {
+        const k = x.snapshot || x.id;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      saveState();
+      renderHistory();
+      toast("Historie importována.");
+    } catch (e) {
+      toast("Neplatný JSON soubor.");
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -314,36 +408,21 @@ function toast(msg) {
   toast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
 }
 
-function setFormat(fmt) {
-  state.format = fmt;
-  saveState();
-  renderLobby();
-}
+function setFormat(fmt) { state.format = fmt; saveState(); renderLobby(); }
 
 function addPlayer(withNick) {
   const input = document.getElementById("playerName");
   const raw = input.value.trim();
   if (!raw) { toast("Nejdřív napiš jméno hráče."); return; }
   const nick = NICKS[Math.floor(Math.random() * NICKS.length)];
-  const name = withNick ? `${raw} „${nick}“` : raw;
-  state.players.push(name);
+  state.players.push(withNick ? `${raw} „${nick}“` : raw);
   input.value = "";
   saveState();
   renderLobby();
 }
 
-function removePlayer(idx) {
-  state.players.splice(idx, 1);
-  saveState();
-  renderLobby();
-}
-
-function seedDemoPlayers() {
-  state.players = defaultState().players;
-  saveState();
-  renderLobby();
-  toast("Načteno 8 hospodských.");
-}
+function removePlayer(idx) { state.players.splice(idx, 1); saveState(); renderLobby(); }
+function seedDemoPlayers() { state.players = defaultState().players; saveState(); renderLobby(); toast("Načteno 8 hospodských."); }
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -361,19 +440,13 @@ function buildSeededSlots(players) {
   const shuffled = shuffle(players);
   const byesNeeded = size - n;
   const slots = new Array(size).fill(null);
-
-  // Rozložení BYE tak, aby nikdy nehrál BYE proti BYE
-  let pIdx = 0;
-  let byePlaced = 0;
+  let pIdx = 0, byePlaced = 0;
   for (let m = 0; m < size / 2; m++) {
     const a = m * 2, b = m * 2 + 1;
     if (byePlaced < byesNeeded) {
-      slots[a] = shuffled[pIdx++];
-      slots[b] = BYE;
-      byePlaced++;
+      slots[a] = shuffled[pIdx++]; slots[b] = BYE; byePlaced++;
     } else {
-      slots[a] = shuffled[pIdx++] || BYE;
-      slots[b] = shuffled[pIdx++] || BYE;
+      slots[a] = shuffled[pIdx++] || BYE; slots[b] = shuffled[pIdx++] || BYE;
     }
   }
   return slots;
@@ -384,15 +457,13 @@ function generateBracket() {
   const size = slots.length;
   const numRounds = Math.log2(size);
   const rounds = [];
-
   for (let r = 0; r < numRounds; r++) {
     const count = size / Math.pow(2, r + 1);
     const matches = [];
     for (let m = 0; m < count; m++) {
       let p1 = null, p2 = null, winner = null;
       if (r === 0) {
-        p1 = slots[m * 2];
-        p2 = slots[m * 2 + 1];
+        p1 = slots[m * 2]; p2 = slots[m * 2 + 1];
         if (p1 === BYE && p2 !== BYE) winner = p2;
         if (p2 === BYE && p1 !== BYE) winner = p1;
       }
@@ -400,8 +471,6 @@ function generateBracket() {
     }
     rounds.push(matches);
   }
-
-  // Posun automatických BYE do 2. kola
   if (rounds.length > 1) {
     rounds[0].forEach((m, idx) => {
       if (m.winner) {
@@ -423,10 +492,12 @@ function generateDoubleElim() {
     const count = size / Math.pow(2, r + 1);
     const matches = [];
     for (let m = 0; m < count; m++) {
-      let p1 = r === 0 ? slots[m * 2] : null;
-      let p2 = r === 0 ? slots[m * 2 + 1] : null;
-      const winner = null, loser = null;
-      matches.push({ id: `ub-${r}-${m}`, bracket: "Upper", round: r, p1, p2, winner, loser });
+      matches.push({
+        id: `ub-${r}-${m}`, bracket: "Upper", round: r,
+        p1: r === 0 ? slots[m * 2] : null,
+        p2: r === 0 ? slots[m * 2 + 1] : null,
+        winner: null, loser: null
+      });
     }
     upper.push(matches);
   }
@@ -440,8 +511,7 @@ function generateDoubleElim() {
     }
     lower.push(matches);
   }
-  const grandFinal = { id: "gf-0", bracket: "Finále", round: 99, p1: null, p2: null, winner: null, loser: null };
-  state.doubleElim = { upper, lower, grandFinal };
+  state.doubleElim = { upper, lower, grandFinal: { id: "gf-0", bracket: "Finále", round: 99, p1: null, p2: null, winner: null, loser: null } };
   resolveByes();
   state.champion = null;
 }
@@ -451,16 +521,15 @@ function startTournament() {
   state.view = "tournament";
   state.champion = null;
   state.championTitle = "";
-  if (state.format === "knockout") {
-    generateBracket();
-  } else if (state.format === "double") {
-    generateDoubleElim();
-  } else {
+  if (state.format === "knockout") generateBracket();
+  else if (state.format === "double") generateDoubleElim();
+  else {
     state.swissRecords = {};
     state.swissHistory = [];
     state.players.forEach(p => { state.swissRecords[p] = { pts: 0, w: 0, l: 0, diff: 0, bye: false }; });
     state.swissCurrentRound = 0;
     nextSwissRound();
+    return;
   }
   saveState();
   render();
@@ -478,6 +547,7 @@ function setKnockoutWinner(rIdx, mIdx, slotNum) {
   } else {
     state.champion = chosen;
     state.championTitle = "Šampion Zdemyslice Open 2027";
+    saveTournamentToHistory(false);
   }
   const excuse = loser && loser !== BYE ? ` Výmluva: „${EXCUSES[Math.floor(Math.random()*EXCUSES.length)]}“` : "";
   toast(`Postupuje ${chosen}!${excuse}`);
@@ -493,6 +563,7 @@ function setDoubleWinner(matchObj, slotNum) {
   if (matchObj.bracket === "Finále") {
     state.champion = chosen;
     state.championTitle = "Absolutní šampion Double Elim";
+    saveTournamentToHistory(false);
   } else {
     advanceDouble(matchObj);
     resolveByes();
@@ -518,7 +589,6 @@ function advanceDouble(m) {
   }
 }
 
-// Zápasy s volným losem se odehrají samy
 function resolveByes() {
   const de = state.doubleElim;
   let changed = true;
@@ -539,6 +609,7 @@ function nextSwissRound() {
     const sorted = Object.entries(state.swissRecords).sort((a,b) => b[1].pts - a[1].pts || b[1].diff - a[1].diff);
     state.champion = sorted[0][0];
     state.championTitle = "Vítěz Swiss tabulky";
+    saveTournamentToHistory(false);
     saveState();
     render();
     return;
@@ -554,8 +625,7 @@ function nextSwissRound() {
     for (let j = i + 1; j < pool.length; j++) {
       const p2 = pool[j];
       if (used.has(p2)) continue;
-      const key = [p1,p2].sort().join("|");
-      if (!state.swissHistory.includes(key)) { oppIdx = j; break; }
+      if (!state.swissHistory.includes([p1,p2].sort().join("|"))) { oppIdx = j; break; }
     }
     if (oppIdx === -1) {
       for (let j = i + 1; j < pool.length; j++) { if (!used.has(pool[j])) { oppIdx = j; break; } }
@@ -585,10 +655,7 @@ function setSwissWinner(mIdx, slotNum) {
   state.swissRecords[win].pts += 2;
   state.swissRecords[win].w += 1;
   state.swissRecords[win].diff += 2;
-  if (lose && lose !== BYE) {
-    state.swissRecords[lose].l += 1;
-    state.swissRecords[lose].diff -= 2;
-  }
+  if (lose && lose !== BYE) { state.swissRecords[lose].l += 1; state.swissRecords[lose].diff -= 2; }
   saveState();
   render();
 }
@@ -599,8 +666,7 @@ function getInterleavedQueue() {
     const ub = de.upper.flat().filter(m => m.p1 && m.p2 && m.p1 !== BYE && m.p2 !== BYE && !m.winner);
     const lb = de.lower.flat().filter(m => m.p1 && m.p2 && m.p1 !== BYE && m.p2 !== BYE && !m.winner);
     const out = [];
-    const maxLen = Math.max(ub.length, lb.length);
-    for (let i = 0; i < maxLen; i++) {
+    for (let i = 0; i < Math.max(ub.length, lb.length); i++) {
       if (ub[i]) out.push(ub[i]);
       if (lb[i]) out.push(lb[i]);
     }
@@ -617,10 +683,30 @@ function renderLobby() {
   document.querySelectorAll(".fmt-card").forEach(c => c.classList.toggle("active", c.dataset.fmt === state.format));
   document.getElementById("swissOpts").style.display = state.format === "swiss" ? "block" : "none";
   document.getElementById("swissRoundsSelect").value = String(state.swissTotalRounds);
-  const chips = document.getElementById("playerChips");
-  chips.innerHTML = state.players.map((p, i) =>
+  document.getElementById("playerChips").innerHTML = state.players.map((p, i) =>
     `<span class="chip">${esc(p)}<button onclick="removePlayer(${i})">✕</button></span>`
   ).join("");
+}
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  const items = state.history || [];
+  if (!items.length) {
+    list.innerHTML = `<div style="color:var(--muted);text-align:center;">Zatím žádné uložené turnaje.</div>`;
+    return;
+  }
+  list.innerHTML = items.map(h => `
+    <div class="history-item">
+      <div>
+        <strong>🏆 ${esc(h.champion)}</strong>
+        <div class="history-meta">${esc(h.date)} · ${esc(h.format)} · ${Number(h.playersCount || 0)} hráčů</div>
+      </div>
+      <div class="row">
+        <button onclick="restoreFromHistory(${h.id})">Načíst snímek</button>
+        <button class="danger" onclick="deleteHistoryEntry(${h.id})">Smazat</button>
+      </div>
+    </div>
+  `).join("");
 }
 
 function renderSchedule() {
@@ -637,18 +723,14 @@ function renderSchedule() {
 }
 
 function matchCardHtml(m, isNow) {
-  const tag = m.bracket || `Kolo ${ (m.round || 0) + 1 }`;
-  const onClick1 = state.format === "double"
-    ? `setDoubleWinnerById('${m.id}',1)`
-    : `setKnockoutById('${m.id}',1)`;
-  const onClick2 = state.format === "double"
-    ? `setDoubleWinnerById('${m.id}',2)`
-    : `setKnockoutById('${m.id}',2)`;
+  const tag = m.bracket || `Kolo ${(m.round || 0) + 1}`;
+  const c1 = state.format === "double" ? `setDoubleWinnerById('${m.id}',1)` : `setKnockoutById('${m.id}',1)`;
+  const c2 = state.format === "double" ? `setDoubleWinnerById('${m.id}',2)` : `setKnockoutById('${m.id}',2)`;
   return `
     <div class="match-card">
       <div class="match-meta"><span>${isNow ? "🔥 NYNÍ U TERČE" : "PŘIPRAVUJE SE"}</span><span>${esc(tag)}</span></div>
-      <div class="slot ${m.winner===m.p1?'win':''}" onclick="${onClick1}">${esc(m.p1 || "Čeká...")}</div>
-      <div class="slot ${m.winner===m.p2?'win':''}" onclick="${onClick2}">${esc(m.p2 || "Čeká...")}</div>
+      <div class="slot ${m.winner===m.p1?'win':''}" onclick="${c1}">${esc(m.p1 || "Čeká...")}</div>
+      <div class="slot ${m.winner===m.p2?'win':''}" onclick="${c2}">${esc(m.p2 || "Čeká...")}</div>
     </div>`;
 }
 
@@ -657,18 +739,11 @@ function findDoubleMatch(id) {
   if (!de) return null;
   for (const r of de.upper) for (const m of r) if (m.id === id) return m;
   for (const r of de.lower) for (const m of r) if (m.id === id) return m;
-  if (de.grandFinal.id === id) return de.grandFinal;
-  return null;
+  return de.grandFinal.id === id ? de.grandFinal : null;
 }
 
-function setDoubleWinnerById(id, slot) {
-  const m = findDoubleMatch(id);
-  if (m) setDoubleWinner(m, slot);
-}
-
-function setKnockoutById(id, slot) {
-  state.rounds.forEach((r, ri) => r.forEach((m, mi) => { if (m.id === id) setKnockoutWinner(ri, mi, slot); }));
-}
+function setDoubleWinnerById(id, slot) { const m = findDoubleMatch(id); if (m) setDoubleWinner(m, slot); }
+function setKnockoutById(id, slot) { state.rounds.forEach((r, ri) => r.forEach((m, mi) => { if (m.id === id) setKnockoutWinner(ri, mi, slot); })); }
 
 function renderBracket() {
   const box = document.getElementById("bracketContainer");
@@ -689,7 +764,7 @@ function renderBracket() {
         </div>`).join("") + `</div>`).join("") + `</div>`;
     const gf = de.grandFinal;
     box.innerHTML = renderSection("Upper bracket", de.upper) + renderSection("Lower bracket", de.lower) +
-      `<h3>Velké finále</h3><div class="match-card" style="max-width:300px;">
+      `<h3>Velké finále</h3><div class="match-card" style="max-width:300px;margin:0 auto;">
         <div class="slot ${gf.winner===gf.p1?'win':''}" onclick="setDoubleWinnerById('${gf.id}',1)">${esc(gf.p1 || "Vítěz Upper")}</div>
         <div class="slot ${gf.winner===gf.p2?'win':''}" onclick="setDoubleWinnerById('${gf.id}',2)">${esc(gf.p2 || "Vítěz Lower")}</div>
       </div>`;
@@ -711,9 +786,12 @@ function renderSwiss() {
 }
 
 function render() {
+  const isHistory = state.view === "history";
   const isLobby = state.view === "lobby";
+  document.getElementById("historyPanel").style.display = isHistory ? "block" : "none";
   document.getElementById("lobby").style.display = isLobby ? "block" : "none";
-  document.getElementById("gameView").style.display = isLobby ? "none" : "block";
+  document.getElementById("gameView").style.display = (!isHistory && !isLobby) ? "block" : "none";
+
   const banner = document.getElementById("winnerBanner");
   if (state.champion) {
     banner.style.display = "block";
@@ -721,8 +799,10 @@ function render() {
   } else {
     banner.style.display = "none";
   }
+
   renderLobby();
-  if (!isLobby) {
+  renderHistory();
+  if (!isHistory && !isLobby) {
     const isSwiss = state.format === "swiss";
     document.getElementById("schedulePanel").style.display = isSwiss ? "none" : "block";
     document.getElementById("bracketPanel").style.display = isSwiss ? "none" : "block";
@@ -732,10 +812,9 @@ function render() {
 }
 
 function showLobby() { state.view = "lobby"; saveState(); render(); }
+function showHistory() { state.view = "history"; renderHistory(); render(); }
 
-function buildShareUrl() {
-  return new URL("live.html", location.href).href;
-}
+function buildShareUrl() { return new URL("live.html", location.href).href; }
 function shareLiveLink() { copyText(buildShareUrl()); }
 
 async function copyText(text) {
@@ -750,8 +829,6 @@ async function copyText(text) {
   }
 }
 
-function shareLink() { copyText(buildShareUrl()); }
-
 function copySummary() {
   const lines = [`🎯 Zdemyslice Open 2027 (${state.format})`];
   if (state.champion) lines.push(`🏆 Šampion: ${state.champion}`);
@@ -761,11 +838,12 @@ function copySummary() {
 }
 
 function downloadPrintable() {
+  const histRows = (state.history || []).map(h => `<li>${esc(h.date)} — <strong>${esc(h.champion)}</strong> (${esc(h.format)})</li>`).join("");
   const html = `<!DOCTYPE html><html lang="cs"><head><meta charset="UTF-8"><title>Zdemyslice Open 2027 — Výsledky</title>
   <style>body{font-family:system-ui,sans-serif;padding:24px;color:#111}h1{margin:0 0 8px}.champ{border:2px solid #eab308;padding:12px;border-radius:8px;margin:12px 0;font-weight:700}</style></head>
   <body><h1>Zdemyslice Open 2027</h1><div>Formát: ${esc(state.format)} | Datum: ${new Date().toLocaleDateString("cs-CZ")}</div>
   ${state.champion ? `<div class="champ">🏆 Šampion: ${esc(state.champion)}</div>` : ""}
-  <pre>${esc(JSON.stringify(state.players, null, 2))}</pre>
+  ${histRows ? `<h2>Historie ročníků</h2><ul>${histRows}</ul>` : ""}
   <script>window.print && setTimeout(()=>window.print(),300);<\/script></body></html>`;
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const a = document.createElement("a");
@@ -789,17 +867,18 @@ function toggleFullscreen() {
 
 function closeModal() { document.getElementById("copyModal").style.display = "none"; }
 function resetAll() {
+  const keepHistory = state.history || [];
   localStorage.removeItem("zdemyslice_open_2027");
   location.hash = "";
-  state = defaultState();
+  state = { ...defaultState(), history: keepHistory };
+  saveState();
   render();
-  toast("Turnaj resetován.");
+  toast("Turnaj resetován (historie zůstala).");
 }
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
 
-// Firebase Authentication + Realtime Database synchronization.
 function firebaseConfigured() {
   const c = window.FIREBASE_CONFIG || {};
   return !!(c.apiKey && !c.apiKey.includes("PASTE_") &&
@@ -816,6 +895,7 @@ function adminLogin() {
     .catch(e => { err.textContent = e.message || "Přihlášení se nepodařilo."; });
 }
 function adminLogout() { window.firebaseAuth.signOut(); }
+
 (function initFirebase() {
   if (!firebaseConfigured() || !window.firebase) {
     document.getElementById("loginError").textContent = "Nejdřív nastav Firebase v souboru firebase-config.js.";
@@ -840,7 +920,9 @@ function adminLogout() { window.firebaseAuth.signOut(); }
       window.firebaseDb.ref("tournament/state").on("value", snap => {
         const remote = snap.val() && JSON.parse(snap.val());
         if (remote) {
-          state = { ...defaultState(), ...remote };
+          const localHist = state.history || [];
+          const remoteHist = Array.isArray(remote.history) ? remote.history : [];
+          state = { ...defaultState(), ...remote, history: remoteHist.length ? remoteHist : localHist };
           try { localStorage.setItem("zdemyslice_open_2027", JSON.stringify(state)); } catch(e) {}
           render();
         } else {
@@ -853,8 +935,6 @@ function adminLogout() { window.firebaseAuth.signOut(); }
     console.error(e);
   }
 })();
-
-render();
 </script>
 </body>
 </html>
