@@ -134,16 +134,32 @@
       .row { justify-content: center; }
       .row input[type="text"] { flex-basis: 100%; }
     }
+  #loginView{max-width:340px;margin:8vh auto;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center}
+  #loginView input,#loginView button{font:inherit;padding:12px;border-radius:8px;border:1px solid #64748b}
+  #loginView label{text-align:left}
+  #loginView a{color:inherit}
   </style>
 </head>
 <body>
+<form id="loginView" onsubmit="event.preventDefault(); adminLogin();">
+  <h1>🎯 Zdemyslice Open 2027</h1>
+  <p>Přihlášení organizátora</p>
+  <label for="adminEmail">E-mail</label>
+  <input id="adminEmail" type="email" autocomplete="username" required>
+  <label for="adminPassword">Heslo</label>
+  <input id="adminPassword" type="password" autocomplete="current-password" required>
+  <button type="submit">Přihlásit se</button>
+  <p id="loginError" role="alert"></p>
+  <a href="live.html">Jen sledovat turnaj (LIVE)</a>
+</form>
 <div class="app">
   <header>
     <div>
       <h1>🎯 Zdemyslice Open 2027 <span class="badge">HOSPODSKÁ LIGA</span></h1>
     </div>
     <div class="toolbar">
-      <button id="btnFullscreen" onclick="toggleFullscreen()">⛶ Celá obrazovka</button>\n      <button class="logout" onclick="adminLogout()">Odhlásit</button>
+      <button id="btnFullscreen" onclick="toggleFullscreen()">⛶ Celá obrazovka</button>
+      <button class="logout" onclick="adminLogout()">Odhlásit</button>
       <button onclick="shareLiveLink()">🔗 Sdílet LIVE stránku</button>
       <button onclick="copySummary()">📋 Kopírovat stav</button>
       <button class="gold" onclick="downloadPrintable()">📄 Export listiny</button>
