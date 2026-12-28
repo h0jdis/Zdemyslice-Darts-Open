@@ -31,7 +31,14 @@
       min-height: 100vh;
       padding: 14px;
     }
-    .app { max-width: 1180px; margin: 0 auto; }
+    .app { max-width: 1180px; margin: 0 auto; display:none; }
+    .login-wrap { max-width: 440px; margin: 8vh auto; padding: 24px; background: rgba(19,34,43,.96); border:1px solid var(--border); border-radius:18px; text-align:center; }
+    .login-wrap h1 { justify-content:center; margin-bottom:8px; }
+    .login-wrap p { color:var(--muted); line-height:1.55; }
+    .login-wrap input { width:100%; margin:6px 0; }
+    .login-wrap button { width:100%; margin-top:8px; }
+    .login-error { color:#fca5a5; min-height:1.4em; font-size:.9rem; }
+    .toolbar .logout { background:#7f1d1d; }
     header {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
       background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
@@ -104,6 +111,29 @@
     }
     .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; width: 100%; max-width: 520px; }
     .modal textarea { width: 100%; min-height: 150px; background: var(--bg); color: var(--text); border-radius: 10px; padding: 10px; margin: 10px 0; }
+
+    /* Dashboard readability and mobile layout */
+    h1 { justify-content: center; text-align: center; }
+    h2 { text-align: center; }
+    .panel { padding: clamp(14px, 2.5vw, 22px); }
+    .match-card { text-align: center; padding: 14px; }
+    .match-meta { justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .slot { justify-content: center; text-align: center; min-height: 44px; }
+    .schedule-now { text-align: center; padding: clamp(14px, 3vw, 24px); }
+    .schedule-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+    .bracket { scroll-snap-type: x proximity; }
+    .round { scroll-snap-align: start; }
+    th, td { text-align: center; }
+    .players { justify-content: center; }
+    .formats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+    @media (max-width: 600px) {
+      body { padding: 9px; }
+      header { justify-content: center; text-align: center; }
+      .toolbar { justify-content: center; width: 100%; }
+      .toolbar button { flex: 1 1 145px; }
+      .row { justify-content: center; }
+      .row input[type="text"] { flex-basis: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -113,8 +143,8 @@
       <h1>🎯 Zdemyslice Open 2027 <span class="badge">HOSPODSKÁ LIGA</span></h1>
     </div>
     <div class="toolbar">
-      <button id="btnFullscreen" onclick="toggleFullscreen()">⛶ Celá obrazovka</button>
-      <button onclick="shareLink()">🔗 Sdílet odkaz</button>
+      <button id="btnFullscreen" onclick="toggleFullscreen()">⛶ Celá obrazovka</button>\n      <button class="logout" onclick="adminLogout()">Odhlásit</button>
+      <button onclick="shareLiveLink()">🔗 Sdílet LIVE stránku</button>
       <button onclick="copySummary()">📋 Kopírovat stav</button>
       <button class="gold" onclick="downloadPrintable()">📄 Export listiny</button>
       <button onclick="showLobby()">⚙️ Hráči / Formát</button>
@@ -198,6 +228,10 @@
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 const BYE = "Volný los – čas na pivo";
 const NICKS = [
@@ -248,6 +282,12 @@ function loadState() {
 
 function saveState() {
   try { localStorage.setItem("zdemyslice_open_2027", JSON.stringify(state)); } catch (e) {}
+  if (window.firebaseReady && window.firebaseAuth && window.firebaseAuth.currentUser && window.firebaseDb) {
+    window.firebaseDb.ref("tournament/state").set(JSON.stringify(state)).catch(err => {
+      console.error(err);
+      toast("Synchronizace se nezdařila. Zkontroluj Firebase oprávnění.");
+    });
+  }
 }
 
 function toast(msg) {
@@ -369,11 +409,7 @@ function generateDoubleElim() {
     for (let m = 0; m < count; m++) {
       let p1 = r === 0 ? slots[m * 2] : null;
       let p2 = r === 0 ? slots[m * 2 + 1] : null;
-      let winner = null, loser = null;
-      if (r === 0) {
-        if (p1 === BYE && p2 !== BYE) { winner = p2; loser = BYE; }
-        if (p2 === BYE && p1 !== BYE) { winner = p1; loser = BYE; }
-      }
+      const winner = null, loser = null;
       matches.push({ id: `ub-${r}-${m}`, bracket: "Upper", round: r, p1, p2, winner, loser });
     }
     upper.push(matches);
@@ -390,6 +426,7 @@ function generateDoubleElim() {
   }
   const grandFinal = { id: "gf-0", bracket: "Finále", round: 99, p1: null, p2: null, winner: null, loser: null };
   state.doubleElim = { upper, lower, grandFinal };
+  resolveByes();
   state.champion = null;
 }
 
@@ -434,41 +471,51 @@ function setKnockoutWinner(rIdx, mIdx, slotNum) {
 
 function setDoubleWinner(matchObj, slotNum) {
   const chosen = slotNum === 1 ? matchObj.p1 : matchObj.p2;
-  if (!chosen || chosen === BYE) return;
-  const loser = slotNum === 1 ? matchObj.p2 : matchObj.p1;
+  if (matchObj.winner || !matchObj.p1 || !matchObj.p2 || chosen === BYE) return;
   matchObj.winner = chosen;
-  matchObj.loser = loser;
-  const de = state.doubleElim;
-
-  if (matchObj.bracket === "Upper") {
-    const r = matchObj.round;
-    const mIdx = de.upper[r].indexOf(matchObj);
-    if (r + 1 < de.upper.length) {
-      const next = de.upper[r + 1][Math.floor(mIdx / 2)];
-      if (mIdx % 2 === 0) next.p1 = chosen; else next.p2 = chosen;
-    } else {
-      de.grandFinal.p1 = chosen;
-    }
-    if (loser && loser !== BYE && de.lower.length) {
-      const lbTargetRound = Math.min(de.lower.length - 1, r === 0 ? 0 : r * 2 - 1);
-      const lbMatch = de.lower[lbTargetRound][mIdx % de.lower[lbTargetRound].length];
-      if (!lbMatch.p1) lbMatch.p1 = loser; else if (!lbMatch.p2) lbMatch.p2 = loser;
-    }
-  } else if (matchObj.bracket === "Lower") {
-    const r = matchObj.round;
-    const mIdx = de.lower[r].indexOf(matchObj);
-    if (r + 1 < de.lower.length) {
-      const next = de.lower[r + 1][Math.floor(mIdx / 2)];
-      if (mIdx % 2 === 0) next.p1 = chosen; else next.p2 = chosen;
-    } else {
-      de.grandFinal.p2 = chosen;
-    }
-  } else {
+  matchObj.loser = slotNum === 1 ? matchObj.p2 : matchObj.p1;
+  if (matchObj.bracket === "Finále") {
     state.champion = chosen;
     state.championTitle = "Absolutní šampion Double Elim";
+  } else {
+    advanceDouble(matchObj);
+    resolveByes();
   }
   saveState();
   render();
+}
+
+function advanceDouble(m) {
+  const de = state.doubleElim, r = m.round;
+  const rounds = m.bracket === "Upper" ? de.upper : de.lower;
+  const i = rounds[r].findIndex(x => x.id === m.id);
+  const pairSlot = "p" + (i % 2 + 1);
+  if (m.bracket === "Upper") {
+    if (r + 1 < de.upper.length) de.upper[r + 1][i >> 1][pairSlot] = m.winner;
+    else de.grandFinal.p1 = m.winner;
+    if (r === 0) de.lower[0][i >> 1][pairSlot] = m.loser;
+    else de.lower[2 * r - 1][i].p2 = m.loser;
+  } else {
+    if (r === de.lower.length - 1) de.grandFinal.p2 = m.winner;
+    else if (r % 2 === 0) de.lower[r + 1][i].p1 = m.winner;
+    else de.lower[r + 1][i >> 1][pairSlot] = m.winner;
+  }
+}
+
+// Zápasy s volným losem se odehrají samy
+function resolveByes() {
+  const de = state.doubleElim;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const m of [...de.upper.flat(), ...de.lower.flat()]) {
+      if (m.winner || !m.p1 || !m.p2 || (m.p1 !== BYE && m.p2 !== BYE)) continue;
+      m.winner = m.p1 === BYE ? m.p2 : m.p1;
+      m.loser = BYE;
+      advanceDouble(m);
+      changed = true;
+    }
+  }
 }
 
 function nextSwissRound() {
@@ -476,6 +523,7 @@ function nextSwissRound() {
     const sorted = Object.entries(state.swissRecords).sort((a,b) => b[1].pts - a[1].pts || b[1].diff - a[1].diff);
     state.champion = sorted[0][0];
     state.championTitle = "Vítěz Swiss tabulky";
+    saveState();
     render();
     return;
   }
@@ -670,10 +718,9 @@ function render() {
 function showLobby() { state.view = "lobby"; saveState(); render(); }
 
 function buildShareUrl() {
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-  const base = location.href.split("#")[0];
-  return `${base}#stav=${encodeURIComponent(encoded)}`;
+  return new URL("live.html", location.href).href;
 }
+function shareLiveLink() { copyText(buildShareUrl()); }
 
 async function copyText(text) {
   try {
@@ -735,6 +782,61 @@ function resetAll() {
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
+
+// Firebase Authentication + Realtime Database synchronization.
+function firebaseConfigured() {
+  const c = window.FIREBASE_CONFIG || {};
+  return !!(c.apiKey && !c.apiKey.includes("PASTE_") &&
+    c.projectId && !c.projectId.includes("PASTE_") &&
+    c.databaseURL && !c.databaseURL.includes("PASTE_"));
+}
+function adminLogin() {
+  const err = document.getElementById("loginError");
+  err.textContent = "";
+  if (!window.firebaseReady) { err.textContent = "Firebase zatím není nakonfigurovaný. Doplň firebase-config.js."; return; }
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  window.firebaseAuth.signInWithEmailAndPassword(email, password)
+    .catch(e => { err.textContent = e.message || "Přihlášení se nepodařilo."; });
+}
+function adminLogout() { window.firebaseAuth.signOut(); }
+(function initFirebase() {
+  if (!firebaseConfigured() || !window.firebase) {
+    document.getElementById("loginError").textContent = "Nejdřív nastav Firebase v souboru firebase-config.js.";
+    return;
+  }
+  try {
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    window.firebaseAuth = firebase.auth();
+    window.firebaseDb = firebase.database();
+    window.firebaseReady = true;
+    window.firebaseAuth.onAuthStateChanged(user => {
+      const allowedUid = window.FIREBASE_ADMIN_UID;
+      const isAdmin = !!user && allowedUid && !allowedUid.includes("PASTE_") && user.uid === allowedUid;
+      document.getElementById("loginView").style.display = isAdmin ? "none" : "block";
+      document.querySelector(".app").style.display = isAdmin ? "block" : "none";
+      if (user && !isAdmin) {
+        window.firebaseAuth.signOut();
+        document.getElementById("loginError").textContent = "Tento účet nemá oprávnění administrátora.";
+        return;
+      }
+      if (!isAdmin) return;
+      window.firebaseDb.ref("tournament/state").on("value", snap => {
+        const remote = snap.val() && JSON.parse(snap.val());
+        if (remote) {
+          state = { ...defaultState(), ...remote };
+          try { localStorage.setItem("zdemyslice_open_2027", JSON.stringify(state)); } catch(e) {}
+          render();
+        } else {
+          saveState();
+        }
+      });
+    });
+  } catch (e) {
+    document.getElementById("loginError").textContent = "Firebase se nepodařilo spustit. Zkontroluj konfiguraci.";
+    console.error(e);
+  }
+})();
 
 render();
 </script>
