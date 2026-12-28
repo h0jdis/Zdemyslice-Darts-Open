@@ -133,7 +133,7 @@
   <input id="adminEmail" type="email" autocomplete="username" required>
   <label for="adminPassword">Heslo</label>
   <input id="adminPassword" type="password" autocomplete="current-password" required>
-  <button type="submit">Přihlásit se</button>
+  <button type="submit" id="loginBtn">Přihlásit se</button>
   <p id="loginError" role="alert"></p>
   <a href="live.html">Jen sledovat turnaj (LIVE)</a>
 </form>
@@ -250,6 +250,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
+// Zobrazení případné neočekávané JS chyby přímo pod tlačítkem přihlášení (užitečné na mobilu)
+window.addEventListener("error", function(ev) {
+  const errEl = document.getElementById("loginError");
+  if (errEl && !errEl.textContent) {
+    errEl.textContent = "Chyba skriptu: " + (ev.message || "neznámá chyba");
+  }
+});
+
 const BYE = "Volný los – čas na pivo";
 const NICKS = [
   "Double Jednička", "Král Triple 20", "180 jen v promile", "Zdemyslický Sniper",
@@ -885,53 +893,80 @@ function firebaseConfigured() {
     c.projectId && !c.projectId.includes("PASTE_") &&
     c.databaseURL && !c.databaseURL.includes("PASTE_"));
 }
+
 function adminLogin() {
   const err = document.getElementById("loginError");
+  const btn = document.getElementById("loginBtn");
   err.textContent = "";
-  if (!window.firebaseReady) { err.textContent = "Firebase zatím není nakonfigurovaný. Doplň firebase-config.js."; return; }
+  if (!window.firebaseReady || !window.firebaseAuth) {
+    err.textContent = "Firebase zatím není připravený. Zkontroluj firebase-config.js a připojení k internetu.";
+    return;
+  }
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
+  if (!email || !password) {
+    err.textContent = "Vyplň e-mail i heslo.";
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = "Přihlašuji..."; }
   window.firebaseAuth.signInWithEmailAndPassword(email, password)
-    .catch(e => { err.textContent = e.message || "Přihlášení se nepodařilo."; });
+    .catch(e => {
+      err.textContent = e.message || "Přihlášení se nepodařilo.";
+    })
+    .finally(() => {
+      if (btn) { btn.disabled = false; btn.textContent = "Přihlásit se"; }
+    });
 }
-function adminLogout() { window.firebaseAuth.signOut(); }
+
+function adminLogout() {
+  if (window.firebaseAuth) window.firebaseAuth.signOut();
+}
 
 (function initFirebase() {
-  if (!firebaseConfigured() || !window.firebase) {
-    document.getElementById("loginError").textContent = "Nejdřív nastav Firebase v souboru firebase-config.js.";
+  const err = document.getElementById("loginError");
+  if (!window.firebase) {
+    err.textContent = "Nepodařilo se načíst Firebase SDK (zkontroluj připojení nebo blokátor reklam).";
+    return;
+  }
+  if (!firebaseConfigured()) {
+    err.textContent = "Chybí nebo je neplatný soubor firebase-config.js.";
     return;
   }
   try {
-    firebase.initializeApp(window.FIREBASE_CONFIG);
+    if (!firebase.apps.length) {
+      firebase.initializeApp(window.FIREBASE_CONFIG);
+    }
     window.firebaseAuth = firebase.auth();
     window.firebaseDb = firebase.database();
     window.firebaseReady = true;
     window.firebaseAuth.onAuthStateChanged(user => {
       const allowedUid = window.FIREBASE_ADMIN_UID;
       const isAdmin = !!user && allowedUid && !allowedUid.includes("PASTE_") && user.uid === allowedUid;
-      document.getElementById("loginView").style.display = isAdmin ? "none" : "block";
+      document.getElementById("loginView").style.display = isAdmin ? "none" : "flex";
       document.querySelector(".app").style.display = isAdmin ? "block" : "none";
       if (user && !isAdmin) {
         window.firebaseAuth.signOut();
-        document.getElementById("loginError").textContent = "Tento účet nemá oprávnění administrátora.";
+        err.textContent = "Tento účet nemá oprávnění administrátora.";
         return;
       }
       if (!isAdmin) return;
       window.firebaseDb.ref("tournament/state").on("value", snap => {
-        const remote = snap.val() && JSON.parse(snap.val());
-        if (remote) {
+        const raw = snap.val();
+        if (!raw) { saveState(); return; }
+        try {
+          const remote = typeof raw === "string" ? JSON.parse(raw) : raw;
           const localHist = state.history || [];
           const remoteHist = Array.isArray(remote.history) ? remote.history : [];
           state = { ...defaultState(), ...remote, history: remoteHist.length ? remoteHist : localHist };
           try { localStorage.setItem("zdemyslice_open_2027", JSON.stringify(state)); } catch(e) {}
           render();
-        } else {
-          saveState();
+        } catch (parseErr) {
+          console.error(parseErr);
         }
       });
     });
   } catch (e) {
-    document.getElementById("loginError").textContent = "Firebase se nepodařilo spustit. Zkontroluj konfiguraci.";
+    err.textContent = "Firebase se nepodařilo spustit: " + (e.message || "zkontroluj konfiguraci.");
     console.error(e);
   }
 })();
